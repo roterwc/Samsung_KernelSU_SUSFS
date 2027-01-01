@@ -209,22 +209,6 @@ runs:
         echo "KSU_GIT_TAG=$KSU_GIT_TAG" >> "$GITHUB_ENV"
         echo "KSU_VERSION=$KSU_VERSION" >> "$GITHUB_ENV"
         
-    - name: Trust custom KernelSU-Next manager signature (KTG)
-      if: inputs.flavor == 'next'
-      shell: bash
-      run: |
-          set -euo pipefail
-          KB="$COMMON/drivers/kernelsu/Kbuild"
-          [ -f "$KB" ] || { echo "::error::$KB not found"; exit 1; }
-          ENTRY="0x30b:2f4650310666bb473a20bcf58d58f83a5ec2c1c8ebffd6b981e2e4e257564617"
-          if grep -q "$ENTRY" "$KB"; then
-            echo "KTG manager signature already present."
-          else
-            sed -i "s#^\(KSU_NEXT_MANAGER_LIST := .*\)#\1,${ENTRY}#" "$KB"
-          fi
-          echo "--- KSU_NEXT_MANAGER_LIST after patch ---"
-          grep "KSU_NEXT_MANAGER_LIST :=" "$KB"
-
     - name: Fix FinaSU manager signature
       if: inputs.flavor == 'finasu'
       shell: bash
